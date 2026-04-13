@@ -1,3 +1,4 @@
+import sys
 import pytest
 from calculator import add, subtract, multiply, divide
 
@@ -38,3 +39,49 @@ def test_invalid_input():
         multiply("x", "y")
     with pytest.raises(TypeError):
         divide(10, "2")
+
+
+# Large number tests (resolves #1)
+
+def test_add_large_numbers():
+    large = sys.maxsize
+    assert add(large, large) == large * 2
+    assert add(large, 1) == large + 1
+    assert add(-large, large) == 0
+
+
+def test_subtract_large_numbers():
+    large = sys.maxsize
+    assert subtract(large, large) == 0
+    assert subtract(large, 1) == large - 1
+    assert subtract(-large, -large) == 0
+
+
+def test_multiply_large_numbers():
+    large = sys.maxsize
+    assert multiply(large, 2) == large * 2
+    assert multiply(large, 0) == 0
+    assert multiply(-large, -1) == large
+
+
+def test_divide_large_numbers():
+    large = sys.maxsize
+    assert divide(large, large) == 1.0
+    assert divide(large, 1) == float(large)
+    assert divide(large * 2, 2) == float(large)
+
+
+def test_large_float_precision():
+    big = 1e15
+    assert add(big, 1.0) == big + 1.0
+    assert subtract(big, 1.0) == big - 1.0
+    assert multiply(big, 2.0) == big * 2.0
+    assert divide(big, 1e5) == pytest.approx(1e10)
+
+
+def test_mixed_large_small_operands():
+    large = sys.maxsize
+    assert add(large, 1) > large
+    assert subtract(large, large - 1) == 1
+    assert multiply(large, 1) == large
+    assert divide(large, large) == 1.0
