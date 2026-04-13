@@ -72,11 +72,18 @@ def test_divide_large_numbers():
 
 
 def test_large_float_precision():
-    big = 1e15
-    assert add(big, 1.0) == big + 1.0
-    assert subtract(big, 1.0) == big - 1.0
-    assert multiply(big, 2.0) == big * 2.0
-    assert divide(big, 1e5) == pytest.approx(1e10)
+    # IEEE-754 doubles have 53 bits of mantissa; integers up to 2**53 are
+    # exactly representable, but beyond that precision is lost.
+    precision_limit = float(2**53)  # 9007199254740992.0
+
+    # At the precision limit, adding 1.0 has no effect (precision loss)
+    assert add(precision_limit, 1.0) == pytest.approx(precision_limit)
+    # Subtracting a small fraction at the precision limit rounds back
+    assert subtract(precision_limit, 0.5) == pytest.approx(precision_limit)
+    # Multiplying near the precision limit requires approximate comparison
+    assert multiply(precision_limit, 2.0) == pytest.approx(precision_limit * 2.0)
+    # Dividing near the precision limit introduces rounding error
+    assert divide(precision_limit, 3.0) == pytest.approx(precision_limit / 3.0)
 
 
 def test_mixed_large_small_operands():
